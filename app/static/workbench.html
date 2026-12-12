@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创振财务工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/workbench.css">
+</head>
+<body>
+<div class="wb-app">
+  <!-- 左侧固定导航 -->
+  <aside class="wb-side">
+    <div class="wb-brand"><span class="wb-logo">创</span><span>创振财务工作台</span></div>
+    <nav class="wb-nav">
+      <button class="nav-item active" data-view="guide"><span class="nav-ico">🏠</span>使用指南</button>
+      <button class="nav-item" data-view="income"><span class="nav-ico">📈</span>损益表制作</button>
+      <button class="nav-item" data-view="balance"><span class="nav-ico">▤</span>负债表制作</button>
+
+      <div class="nav-group">
+        <button class="nav-group-head" id="expenseGroupBtn">
+          <span class="nav-ico">¥</span>费用汇总表制作<span class="caret" id="expenseCaret">›</span>
+        </button>
+        <div class="nav-sub" id="expenseSub">
+          <button data-view="expense-plain">· 无手工类汇总表</button>
+          <button data-view="expense-mapped">· 手工类月度汇总表</button>
+        </div>
+      </div>
+
+      <button class="nav-item" data-view="combined"><span class="nav-ico">▦</span>财务报表汇总</button>
+      <button class="nav-item" data-view="history"><span class="nav-ico">👤</span>历史记录</button>
+    </nav>
+    <div class="nav-foot">本地运行<br>数据不上传</div>
+  </aside>
+
+  <main class="wb-main">
+    <!-- 使用指南 -->
+    <section class="view" id="view-guide">
+      <div class="guide-doc">
+        <h1>使用指南</h1>
+        <p class="lead">这个工作台帮你把每个月的财务散表整理成老板要的表格。所有文件只在你的电脑里处理，不会上传到网上。</p>
+
+        <div class="guide-cards">
+          <button class="guide-card" data-goto="income">
+            <b>📈 损益表制作</b><span>导入单月损益表散表 → 生成预览 → 下载汇总表</span>
+          </button>
+          <button class="guide-card" data-goto="balance">
+            <b>📄 负债表制作</b><span>导入单月资产负债表散表 → 生成预览 → 下载汇总表</span>
+          </button>
+          <button class="guide-card" data-goto="expense">
+            <b>💰 费用汇总表制作</b><span>无手工类汇总 / 手工类月度汇总两条流程</span>
+          </button>
+          <button class="guide-card" data-goto="combined">
+            <b>📊 财务报表汇总</b><span>把前面三类表合成一个 Excel（多个子表）</span>
+          </button>
+        </div>
+
+        <h2>一、怎么开始</h2>
+        <ol>
+          <li>双击程序，浏览器会自动打开这个页面。</li>
+          <li>点左边目录，右边就会出现对应的制作步骤。</li>
+          <li>下载的文件在浏览器默认的「下载」文件夹里。</li>
+        </ol>
+
+        <h2>二、损益表 / 负债表制作</h2>
+        <ol>
+          <li>导入散表：可多选，支持 .xls / .xlsx，也可直接拖到虚线框里。</li>
+          <li>系统按表内日期识别月份（损益表读 K2，负债表读 E2）；识别不准可在列表里手动改。</li>
+          <li>点「生成预览」，确认每一项填到哪个单元格；点「下载」得到汇总表。</li>
+          <li>输出只包含你上传的月份，没上传的月份不会出现。</li>
+        </ol>
+
+        <h2>三、费用汇总表制作</h2>
+        <p><b>无手工类汇总表：</b>填好年份、导入费用散表，点「解析并下载明细」即可。</p>
+        <p><b>手工类月度汇总表：</b>导入散表后先解析，再点「刷新手工分类」。系统会检查有没有科目缺分类：</p>
+        <ul>
+          <li>缺失数为 0：直接点「导出月度汇总表」。</li>
+          <li>缺失数大于 0：点「补全手工分类」，可先「加载固定模版」，再把剩下的科目填上分类，点「完成保存」后即可导出。</li>
+        </ul>
+        <p>导出后可以点「查看汇总预览」核对数据。</p>
+
+        <h2>四、财务报表汇总</h2>
+        <p>先在损益表、负债表、费用汇总流程里把数据准备好，再进这个页面点「生成汇总工作簿」。它会把损益表汇总、资产负债表、费用汇总表放进同一个 Excel 的不同子表里。</p>
+
+        <h2>五、数据与保存</h2>
+        <p>费用工具的数据保存在程序旁边的 <code>storage</code> 文件夹，下次打开还在，别手动删除。损益表/负债表的散表只在浏览器里临时处理，处理完记得下载。</p>
+      </div>
+    </section>
+
+    <!-- 损益表制作 -->
+    <section class="view" id="view-income" hidden>
+      <div class="view-head"><div><h1>损益表制作</h1><p>导入单月损益表散表，生成汇总表</p></div><span class="step-pill">损益</span></div>
+      <div class="two-col">
+        <div class="pane">
+          <h3>① 导入散表</h3>
+          <div class="dropzone" id="incDrop"><div class="dz-icon">📊</div><b>点击选择或拖拽损益表</b><span>.xls / .xlsx，可多选</span><input type="file" id="incInput" accept=".xls,.xlsx" multiple hidden></div>
+          <div class="file-list" id="incList"><div class="empty">尚未导入文件</div></div>
+          <div class="opt-row"><label><input type="checkbox" id="incKeepFormula" checked> 计算行保留公式</label></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="incBuild" disabled>生成预览</button>
+            <button class="btn btn-success" id="incDownload" disabled>下载汇总表</button>
+            <button class="btn btn-ghost" id="incReset">清空</button>
+          </div>
+          <div class="hint-box" id="incHint">月份识别：损益表读表内 K2；识别失败时回退文件名</div>
+        </div>
+        <div class="pane">
+          <h3>② 写入预览 <small id="incCount"></small></h3>
+          <div id="incPreview"><div class="empty">导入文件并点「生成预览」后显示</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 负债表制作 -->
+    <section class="view" id="view-balance" hidden>
+      <div class="view-head"><div><h1>负债表制作</h1><p>导入单月资产负债表散表，生成汇总表</p></div><span class="step-pill pill-green">负债</span></div>
+      <div class="two-col">
+        <div class="pane">
+          <h3>① 导入散表</h3>
+          <div class="dropzone" id="balDrop"><div class="dz-icon">📄</div><b>点击选择或拖拽资产负债表</b><span>.xls / .xlsx，可多选</span><input type="file" id="balInput" accept=".xls,.xlsx" multiple hidden></div>
+          <div class="file-list" id="balList"><div class="empty">尚未导入文件</div></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="balBuild" disabled>生成预览</button>
+            <button class="btn btn-success" id="balDownload" disabled>下载汇总表</button>
+            <button class="btn btn-ghost" id="balReset">清空</button>
+          </div>
+          <div class="hint-box" id="balHint">月份识别：资产负债表读表内 E2；识别失败时回退文件名</div>
+        </div>
+        <div class="pane">
+          <h3>② 写入预览 <small id="balCount"></small></h3>
+          <div id="balPreview"><div class="empty">导入文件并点「生成预览」后显示</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 费用汇总表制作 -->
+    <section class="view" id="view-expense" hidden>
+      <div class="view-head"><div><h1>费用汇总表制作</h1><p>请先选择左边的子项：无手工类汇总 / 手工类月度汇总</p></div><span class="step-pill pill-amber">费用</span></div>
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-sub="expense-plain">无手工类汇总表</button>
+        <button class="sub-tab" data-sub="expense-mapped">手工类月度汇总表</button>
+      </div>
+
+      <!-- 子页1：无手工类 -->
+      <div class="sub-view" id="sub-expense-plain">
+        <div class="pane wide">
+          <h3>直接解析并下载明细</h3>
+          <div class="row wrap form-row">
+            <label>汇总年份</label><input id="plainYear" type="number" min="1900" max="9999" placeholder="例如 2026" style="width:130px">
+            <button class="btn btn-small" id="plainSaveYear">保存年份</button><span class="hint" id="plainYearHint"></span>
+          </div>
+          <div class="row wrap" style="margin-top:12px">
+            <button class="btn" id="plainImportFolder">导入文件夹</button>
+            <button class="btn" id="plainImportFiles">导入单个文件</button>
+            <button class="btn" id="plainViewFiles">查看文件明细</button>
+            <input type="file" id="plainFolderInput" webkitdirectory directory multiple hidden>
+            <input type="file" id="plainFilesInput" accept=".xls,.xlsx" multiple hidden>
+            <span class="hint" id="plainImportHint">仅读取你选择的文件，不自动扫描磁盘</span>
+          </div>
+          <div class="stats" id="plainStats"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="plainParse" disabled>解析并下载明细</button>
+          </div>
+          <details class="preview" id="plainPreviewBox"><summary>查看明细预览</summary><div class="table-wrap maxh"><table id="plainPreviewTable"><thead></thead><tbody></tbody></table></div></details>
+          <div class="hint-box">流程：导入费用散表 → 解析明细 → 查看预览 → 直接下载「不含手工分类月费汇总表.xlsx」。不需要填手工分类；“映射科目（手工表分类）”列按明细科目自动带出对应分类（可在“手工分类”里改）。</div>
+        </div>
+      </div>
+
+      <!-- 子页2：手工类月度汇总 -->
+      <div class="sub-view" id="sub-expense-mapped" hidden>
+        <div class="row wrap form-row">
+          <label>汇总年份</label><input id="mapYear" type="number" min="1900" max="9999" placeholder="例如 2026" style="width:130px">
+          <button class="btn btn-small" id="mapSaveYear">保存年份</button><span class="hint" id="mapYearHint"></span>
+        </div>
+        <div class="row wrap" style="margin-top:12px">
+          <button class="btn" id="mapImportFolder">导入文件夹</button>
+          <button class="btn" id="mapImportFiles">导入单个文件</button>
+          <button class="btn" id="mapViewFiles">查看文件明细</button>
+          <input type="file" id="mapFolderInput" webkitdirectory directory multiple hidden>
+          <input type="file" id="mapFilesInput" accept=".xls,.xlsx" multiple hidden>
+        </div>
+        <div class="action-grid three" style="margin-top:14px">
+          <button class="btn btn-action" id="mapParse"><b>1 · 解析明细</b><small>读取勾选文件 → 自动补齐映射科目</small></button>
+          <button class="btn btn-action btn-soft" id="mapOpenMapping"><b>2 · 手工分类</b><small>加载固定模版 / 补全缺失分类</small></button>
+          <button class="btn btn-action" id="mapExport"><b>3 · 导出月度汇总表</b><small>分类齐全时直接生成；有缺失先补全</small></button>
+        </div>
+        <div class="gaps-panel" id="mapGapsPanel" hidden>
+          <div class="hint" id="mapGapsHint"></div>
+          <div class="table-wrap maxh"><table id="mapGapsTable"><thead><tr><th>明细科目</th><th>费用类别</th><th>行数</th><th>金额合计</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="stats" id="mapStats"></div>
+        <details class="preview" id="mapPreviewBox"><summary>查看汇总预览</summary><div class="table-wrap maxh"><table id="mapPreviewTable"><thead></thead><tbody></tbody></table></div></details>
+      </div>
+    </section>
+
+    <!-- 财务报表汇总 -->
+    <section class="view" id="view-combined" hidden>
+      <div class="view-head"><div><h1>财务报表汇总</h1><p>把损益表、负债表、费用汇总表合成一个 Excel 的多个子表</p></div><span class="step-pill pill-purple">汇总</span></div>
+      <div class="pane wide">
+        <div class="combo-grid" id="comboStatus"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="comboBuild">生成汇总工作簿</button>
+          <button class="btn btn-success" id="comboDownload" disabled>下载汇总工作簿</button>
+        </div>
+        <div class="hint-box" id="comboHint">输出包含三个子表：创振-损益表汇总 / 创振-资产负债表 / 费用汇总表。未上传的月份不出现。</div>
+        <div id="comboPreview"></div>
+      </div>
+    </section>
+
+    <!-- 历史记录 -->
+    <section class="view" id="view-history" hidden>
+      <div class="view-head"><div><h1>历史记录</h1><p>本机记录的导出操作（保存在这台电脑的浏览器里）</p></div><button class="btn btn-small" id="historyClear">清空记录</button></div>
+      <div class="pane wide"><div class="table-wrap"><table id="historyTable"><thead><tr><th>时间</th><th>类型</th><th>文件名</th></tr></thead><tbody></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- 文件明细弹窗 -->
+<div class="modal" id="filesModal" hidden>
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>文件明细</h3><button class="btn btn-small" id="filesClose">完成</button></div>
+    <p class="hint">逐行勾选参与计算的文件；可修改费用类别、月份，可删除。</p>
+    <div class="table-wrap maxh-lg"><table id="filesTable"><thead><tr><th>勾选</th><th>源文件名</th><th>费用类别</th><th>月份</th><th>读取状态</th><th>备注</th><th>操作</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="btn btn-small btn-primary" id="filesAddBtn">＋ 添加单个文件</button><input type="file" id="filesAddInput" accept=".xls,.xlsx" multiple hidden><span class="hint" id="filesModalHint"></span></div>
+  </div>
+</div>
+
+<!-- 手工分类弹窗 -->
+<div class="modal" id="mappingModal" hidden>
+  <div class="modal-box wide">
+    <div class="modal-head"><h3>手工分类</h3><div class="row wrap"><button class="btn btn-small" id="mapModalX" title="退出">✕</button><button class="btn btn-small btn-primary" id="mapModalDone">完成保存</button></div></div>
+    <div class="row wrap">
+      <button class="btn btn-small" id="mapLoadPreset">加载固定模版</button>
+      <button class="btn btn-small" id="mapSavePreset">保存固定模版</button>
+      <button class="btn btn-small" id="mapBatchBtn">批量导入模板</button>
+      <input type="file" id="mapBatchInput" accept=".xls,.xlsx" hidden>
+      <span class="hint" id="mapPresetHint"></span>
+    </div>
+    <div class="row wrap" style="margin-top:8px"><span class="hint">一次添加</span><input type="number" id="mapAddRows" min="1" max="200" value="1" style="width:66px"><button class="btn btn-small" id="mapAddRowBtn">＋ 添加行</button><span class="hint">留空的行会被标红拦下，补全后才能完成。</span></div>
+    <div class="table-wrap maxh-lg" style="margin-top:10px"><table id="mapEditTable"><thead><tr><th style="width:44%">明细科目</th><th style="width:28%">手工表分类</th><th style="width:18%">费用大类</th><th style="width:70px">操作</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/reports/lib/xlsx-style.min.js"></script>
+<script src="/static/reports/template-base64.js"></script>
+<script src="/static/reports/config.js"></script>
+<script src="/static/reports/engine.js"></script>
+<script src="/static/workbench.js"></script>
+</body>
+</html>

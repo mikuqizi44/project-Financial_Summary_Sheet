@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>财务报表批量汇总工具</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/home.css" />
+  <link rel="stylesheet" href="/static/reports/styles.css" />
+</head>
+<body>
+  <nav class="app-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="/"><span class="nav-logo">创</span><span>创振财务工作台</span></a>
+      <div class="nav-links">
+        <a href="/">工作台</a>
+        <a href="/expenses">费用汇总</a>
+        <a href="/reports" class="active">报表汇总</a>
+      </div>
+      <span class="nav-tag">本地运行 · 数据不上传</span>
+    </div>
+  </nav>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">财</div>
+      <div>
+        <h1>财务报表批量汇总工具</h1>
+        <p>资产负债表 · 损益表 &nbsp;单月散表 → 月度汇总</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="tag" id="versionTag">v1.0.0</span>
+      <span class="tag tag-green">纯本地运行 · 文件不上传</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左：导入区 -->
+    <section class="panel">
+      <h2 class="panel-title"><span class="step">1</span> 导入单月散表</h2>
+
+      <div class="dropzone" id="dropBalance" data-type="balance">
+        <div class="dz-icon">📄</div>
+        <div class="dz-title">资产负债表（单月）</div>
+        <div class="dz-hint">点击选择或拖拽 .xls / .xlsx 文件，可多选</div>
+        <input type="file" id="fileBalance" accept=".xls,.xlsx" multiple hidden />
+      </div>
+
+      <div class="dropzone" id="dropIncome" data-type="income">
+        <div class="dz-icon">📊</div>
+        <div class="dz-title">损益表（单月）</div>
+        <div class="dz-hint">点击选择或拖拽 .xls / .xlsx 文件，可多选</div>
+        <input type="file" id="fileIncome" accept=".xls,.xlsx" multiple hidden />
+      </div>
+
+      <div class="notice">
+        <strong>月份识别规则</strong>
+        <ul>
+          <li>资产负债表：读取表内 <code>E2</code>（如「2026 年 09 月」）</li>
+          <li>损益表：读取表内 <code>K2</code>（如 202609）</li>
+          <li>识别失败时回退到文件名中的数字，也可在下方手动修改</li>
+        </ul>
+      </div>
+
+      <h2 class="panel-title"><span class="step">2</span> 导入清单 <small id="fileCount">0 个文件</small></h2>
+      <div id="fileList" class="file-list">
+        <div class="empty">尚未导入文件</div>
+      </div>
+
+      <h2 class="panel-title"><span class="step">3</span> 生成选项</h2>
+      <div class="options">
+        <label><input type="checkbox" id="optKeepFormula" checked /> 损益表计算行保留公式（小计 / 利润 / 净利润）</label>
+      </div>
+      <div class="notice" style="margin-top:14px">
+        <strong>输出规则</strong>：工作簿内容完全由上传文件驱动。只生成上传月份的资产负债表（每块带边框、独立成表）；损益表只填上传月份的列，未导入月份整列留空、不计算不填充。模板仅用于确定项目对应关系与计算方式。
+      </div>
+
+      <div class="actions">
+        <button id="btnBuild" class="btn btn-primary" disabled>生成汇总预览</button>
+        <button id="btnDownload" class="btn btn-success" disabled>下载汇总工作簿</button>
+        <button id="btnReset" class="btn btn-ghost">清空</button>
+      </div>
+      <div id="progress" class="progress" hidden></div>
+    </section>
+
+    <!-- 右：结果区 -->
+    <section class="panel">
+      <h2 class="panel-title"><span class="step">4</span> 汇总预览</h2>
+      <div class="tabs">
+        <button class="tab active" data-tab="balance">创振-资产负债表</button>
+        <button class="tab" data-tab="income">创振-损益表汇总</button>
+      </div>
+      <div id="tab-balance" class="tab-pane active">
+        <div class="empty">导入文件并点击「生成汇总预览」后，这里会显示各月写入明细。</div>
+      </div>
+      <div id="tab-income" class="tab-pane">
+        <div class="empty">暂无数据</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    输出模板：<span id="tplName">创振财务报表汇总-2026年-9月.xlsx</span> · 含「创振-资产负债表」「创振-损益表汇总」两个子表
+  </footer>
+
+  <script src="/static/reports/lib/xlsx-style.min.js"></script>
+  <script src="/static/reports/template-base64.js"></script>
+  <script src="/static/reports/config.js"></script>
+  <script src="/static/reports/app.js"></script>
+</body>
+</html>

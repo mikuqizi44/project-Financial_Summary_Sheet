@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>会计费用明细汇总自动化工具</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+<nav class="app-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/"><span class="nav-logo">创</span><span>创振财务工作台</span></a>
+    <div class="nav-links">
+      <a href="/">工作台</a>
+      <a href="/expenses" class="active">费用汇总</a>
+      <a href="/reports">报表汇总</a>
+    </div>
+    <span class="nav-tag">本地运行 · 数据不上传</span>
+  </div>
+</nav>
+<div class="page">
+  <header class="hero">
+    <div>
+      <h1>会计费用明细汇总自动化工具</h1>
+      <p class="subtitle">先导入文件，再决定导出明细表或费用汇总表 · 本地运行 · SQLite 持久化</p>
+    </div>
+    <span class="badge" id="saveBadge">本地已保存</span>
+  </header>
+
+  <details class="guide" open>
+    <summary>操作指引</summary>
+    <ol>
+      <li>填写汇总年份（程序不自动识别年份）。</li>
+      <li>点击【导入文件夹】选择散表目录；再点【查看文件明细】，逐行勾选参与计算的表，识别错误可直接改类别/月份。</li>
+      <li>不用手工分类时：点【1 不含手工分类月费汇总表】直接导出原始明细。</li>
+      <li>需要老板版汇总表时：先点【1】解析并自动补齐映射科目，再点【2 刷新手工表分类】补全手工表分类，最后点【3 导出费用汇总表】。</li>
+      <li>如果还有科目没填手工表分类，按钮3 会停下来提示，补全后再导出；所有修改都会本地保存。</li>
+    </ol>
+  </details>
+
+  <section class="card">
+    <div class="card-head"><span class="step">0</span><h2>基础参数</h2></div>
+    <div class="row form-row">
+      <label for="yearInput">汇总年份</label>
+      <input id="yearInput" type="number" min="1900" max="9999" placeholder="例如 2026" style="width:140px">
+      <button class="btn btn-small" id="saveYearBtn">保存年份</button>
+      <span class="hint" id="yearHint"></span>
+    </div>
+  </section>
+
+  <!-- 文件导入：只保留两个按钮 -->
+  <section class="card">
+    <div class="card-head">
+      <span class="step">1</span>
+      <h2>文件导入</h2>
+      <span class="hint">只读取你选择的文件夹/文件，不会自动扫描磁盘</span>
+    </div>
+    <div class="row wrap">
+      <button class="btn btn-primary" id="importFolderBtn">导入文件夹</button>
+      <button class="btn" id="viewFilesBtn">查看文件明细</button>
+      <span class="hint" id="importHint"></span>
+    </div>
+    <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+  </section>
+
+  <section class="card locked" id="lockedCard">
+    <div class="card-head"><span class="step">2</span><h2>功能执行与导出</h2></div>
+    <p class="hint">请先导入文件；未导入文件前不显示下一步操作。</p>
+  </section>
+
+  <!-- 三个主按钮 -->
+  <section class="card" id="actionSection" hidden>
+    <div class="card-head">
+      <span class="step">2</span>
+      <h2>功能执行与导出</h2>
+      <span class="hint" id="actionHint"></span>
+    </div>
+    <div class="action-grid three">
+      <button class="btn btn-action" id="parseBtn">
+        <strong>1 · 不含手工分类月费汇总表</strong>
+        <small>解析勾选散表 → 自动补齐缺失映射科目 → 导出原始明细表</small>
+      </button>
+      <button class="btn btn-action btn-soft" id="mappingBtn">
+        <strong>2 · 刷新手工表分类</strong>
+        <small>下载模板 / 新增手工分类 / 查看缺失分类，修改自动保存</small>
+      </button>
+      <button class="btn btn-action" id="summaryBtn">
+        <strong>3 · 导出费用汇总表</strong>
+        <small>手工分类齐全时直接生成；有缺失则先停下来补全映射</small>
+      </button>
+    </div>
+
+    <div class="sub-card" id="mappingPanel" hidden>
+      <div class="row wrap">
+        <button class="btn btn-small" id="templateBtn">下载映射表模板</button>
+        <button class="btn btn-small btn-primary" id="openMappingModalBtn">新增手工分类</button>
+        <button class="btn btn-small" id="showGapsBtn">查看缺失分类</button>
+        <span class="hint" id="mappingHint">映射表字段：明细科目 / 手工表分类 / 费用大类。已有分类不会被覆盖。</span>
+      </div>
+      <div class="gaps-panel" id="gapsPanel" hidden>
+        <div class="hint" id="gapsHint"></div>
+        <div class="table-wrap maxh">
+          <table id="gapsTable">
+            <thead><tr><th>明细科目</th><th>费用类别</th><th>明细行数</th><th>金额合计</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats row wrap" id="stats"></div>
+
+    <details class="preview">
+      <summary>明细汇总数据预览（前 150 行）</summary>
+      <div class="table-wrap maxh">
+        <table id="detailTable">
+          <thead><tr><th>年份</th><th>月份</th><th>期间</th><th>费用类别</th><th>明细科目</th><th>本期发生额_借方</th><th>源文件名</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="summaryCard" hidden>
+    <div class="card-head"><span class="step">3</span><h2>费用汇总表预览</h2><span class="hint">序号每次导出实时重排，不存入数据库</span></div>
+    <div class="table-wrap maxh">
+      <table id="summaryTable"><thead></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <footer class="footer">数据全部保存在本机 storage/ 目录；界面刷新、服务重启后仍可继续使用。</footer>
+</div>
+
+<!-- 文件明细弹窗 -->
+<div class="modal" id="filesModal" hidden>
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3>文件明细</h3>
+      <button class="btn btn-small" id="closeFilesBtn">完成</button>
+    </div>
+    <p class="hint">逐行勾选参与计算的文件；可修改费用类别、月份，可删除。勾选只影响当前行。</p>
+    <div class="table-wrap maxh-lg">
+      <table id="fileTable">
+        <thead>
+          <tr>
+            <th style="width:50px">勾选</th>
+            <th>源文件名（相对路径）</th>
+            <th style="width:140px">费用类别</th>
+            <th style="width:80px">月份</th>
+            <th style="width:110px">读取状态</th>
+            <th>备注</th>
+            <th style="width:70px">操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-small btn-primary" id="addSingleFileBtn">＋ 添加单个文件</button>
+      <input type="file" id="addFileInput" accept=".xls,.xlsx" multiple hidden>
+      <span class="hint" id="fileModalHint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 手工表分类弹窗 -->
+<div class="modal" id="mappingModal" hidden>
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <h3>手工表分类</h3>
+      <div class="row wrap">
+        <button class="btn btn-small" id="closeMappingXBtn" title="退出">✕</button>
+        <button class="btn btn-small btn-primary" id="closeMappingBtn">退出</button>
+      </div>
+    </div>
+    <div class="row wrap">
+      <button class="btn btn-small" id="loadPresetBtn">加载固定模版</button>
+      <button class="btn btn-small" id="savePresetBtn">保存固定模版</button>
+      <button class="btn btn-small" id="batchImportBtn">批量导入模板</button>
+      <input type="file" id="batchMapFileInput" accept=".xls,.xlsx" hidden>
+      <span class="hint" id="presetHint"></span>
+    </div>
+    <div class="row wrap" style="margin-top:8px">
+      <span class="hint">一次添加</span>
+      <input type="number" id="addRowsInput" min="1" max="200" value="1" style="width:66px" title="一次添加几行，默认 1 行">
+      <button class="btn btn-small" id="addMappingRowBtn">＋ 添加行</button>
+      <span class="hint">空行可直接添加；明细科目或手工表分类留空时，点「退出」会被拦下并标红，补全后才能保存。</span>
+    </div>
+    <div class="table-wrap maxh-lg" style="margin-top:10px">
+      <table id="mappingEditTable">
+        <thead><tr><th style="width:44%">明细科目</th><th style="width:28%">手工表分类</th><th style="width:18%">费用大类</th><th style="width:70px">操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

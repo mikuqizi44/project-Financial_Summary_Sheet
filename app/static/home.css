@@ -1,0 +1,113 @@
+/* 工作台首页 + 两个工具共用的顶部导航 */
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
+}
+.nav-inner {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 11px 20px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+}
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  padding: 6px 14px;
+  border-radius: 7px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+}
+.nav-links a:hover { background: #f3f6fa; color: var(--text); }
+.nav-links a.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.nav-tag {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ok);
+  background: #ecfdf5;
+  border: 1px solid #d1fae5;
+  border-radius: 999px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+.home-page { max-width: 1080px; margin: 0 auto; padding: 40px 20px 70px; }
+.home-hero { text-align: center; margin-bottom: 30px; }
+.home-hero h1 { font-size: 28px; margin: 0 0 8px; }
+.home-hero p { color: var(--muted); margin: 0; font-size: 14px; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.tool-card {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px 24px 22px;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .05);
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.tool-card:hover {
+  transform: translateY(-3px);
+  border-color: #bfdbfe;
+  box-shadow: 0 10px 28px rgba(29, 78, 216, .12);
+}
+.tool-icon {
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  background: var(--primary-soft);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.tool-card h2 { margin: 0 0 8px; font-size: 19px; }
+.tool-card p { margin: 0 0 12px; color: #4b5563; font-size: 13px; line-height: 1.6; }
+.tool-card ul { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 13px; }
+.tool-card li { margin: 4px 0; }
+.tool-enter {
+  display: inline-block;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 14px;
+}
+.home-tips {
+  margin-top: 30px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+}
+.home-tips h3 { margin: 0 0 10px; font-size: 15px; }
+.home-tips ol { margin: 0; padding-left: 22px; color: #4b5563; font-size: 13px; }
+.home-tips li { margin: 5px 0; }
+@media (max-width: 760px) {
+  .tool-grid { grid-template-columns: 1fr; }
+  .nav-tag { display: none; }
+  .nav-inner { gap: 14px; flex-wrap: wrap; }
+}

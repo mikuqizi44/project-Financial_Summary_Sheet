@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>创振财务工作台</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+<nav class="app-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/">
+      <span class="nav-logo">创</span>
+      <span>创振财务工作台</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="active">工作台</a>
+      <a href="/expenses">费用汇总</a>
+      <a href="/reports">报表汇总</a>
+    </div>
+    <span class="nav-tag">本地运行 · 数据不上传</span>
+  </div>
+</nav>
+
+<main class="home-page">
+  <section class="home-hero">
+    <h1>你好，今天要处理哪一类表？</h1>
+    <p>所有文件只在你的电脑里处理，不会上传到网上。关闭窗口后数据仍然保留。</p>
+  </section>
+
+  <section class="tool-grid">
+    <a class="tool-card" href="/expenses">
+      <div class="tool-icon">🧾</div>
+      <h2>费用明细汇总</h2>
+      <p>导入各月的经营 / 管理 / 财务 / 销售费用散表，按科目归类后生成费用汇总表。</p>
+      <ul>
+        <li>填年份 → 导入文件夹 → 解析明细</li>
+        <li>补全手工分类（可加载固定模版）</li>
+        <li>导出「费用汇总表.xlsx」</li>
+      </ul>
+      <span class="tool-enter">进入工具 →</span>
+    </a>
+
+    <a class="tool-card" href="/reports">
+      <div class="tool-icon">📊</div>
+      <h2>财务报表批量汇总</h2>
+      <p>导入单月资产负债表、损益表散表，按月生成含两个子表的汇总工作簿。</p>
+      <ul>
+        <li>分别导入资产负债表 / 损益表</li>
+        <li>自动识别月份，可手动修改</li>
+        <li>导出「创振财务报表汇总.xlsx」</li>
+      </ul>
+      <span class="tool-enter">进入工具 →</span>
+    </a>
+  </section>
+
+  <section class="home-tips">
+    <h3>第一次使用？</h3>
+    <ol>
+      <li>双击程序，浏览器会自动打开这个页面。</li>
+      <li>点上面任意一张卡片进入工具，按页面里的步骤操作。</li>
+      <li>下载的文件在浏览器默认的「下载」文件夹里。</li>
+      <li>数据保存在程序旁边的 storage 文件夹，不要手动删除。</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
